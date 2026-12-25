@@ -47,10 +47,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 .wrap{width:var(--page);margin-inline:auto}
 .sky{position:absolute;top:0;left:0;right:0;height:100%;overflow:hidden;pointer-events:none;z-index:-3;
- background:
- radial-gradient(ellipse 50% 36% at 0% 49%,color-mix(in srgb,var(--a) 36%,transparent),transparent),
- radial-gradient(ellipse 63% 41% at 100% 69%,color-mix(in srgb,var(--c) 46%,transparent),transparent),
- radial-gradient(ellipse 68% 16% at 39% 100%,color-mix(in srgb,var(--a) 35%,transparent),transparent)}
+ background:linear-gradient(153deg,var(--bg) 10%,color-mix(in srgb,var(--a) 16%,var(--bg)) 43%,color-mix(in srgb,var(--c) 23%,var(--bg)) 72%,color-mix(in srgb,var(--a) 29%,var(--bg)) 100%)}
 .sky:before{content:"";position:absolute;inset:0 0 auto;height:clamp(820px,73vw,1110px);
  background:
  radial-gradient(ellipse 32% 46% at 85% 44%,var(--d),transparent 99%),
