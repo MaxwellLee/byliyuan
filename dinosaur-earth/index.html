@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="exhibit-version" content="02d2051ea08630a8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f8f2">
+<meta name="description" content="转动一颗立体地球，循着化石发现地，走进恐龙与史前海洋动物的生活。">
+<link rel="canonical" href="https://byliyuan.com/dinosaur-earth/">
+<meta property="og:title" content="恐龙地球 · By Liyuan">
+<meta property="og:description" content="沿着化石的足迹，遇见霸王龙、河源龙和它们的史前邻居。">
+<meta property="og:image" content="https://byliyuan.com/dinosaur-earth/assets/cover.webp">
+<title>恐龙地球 · By Liyuan</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="./assets/front.webp" fetchpriority="high">
+<link rel="preload" href="./data/lookup.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="./src/design-7793cc1484.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="./src/app-NHVKENFG.js"></script>
+</head>
+<body>
+<main id="map">
+  <div id="earth-stage" tabindex="0" aria-label="地球。拖动旋转，滚轮或双指缩放，也可用方向键及加减键">
+    <div id="dial" aria-hidden="true"><svg id="ticks" viewBox="-500 -500 1000 1000"></svg></div>
+    <img id="first-land" src="./assets/front.webp" width="902" height="902" fetchpriority="high" alt="">
+    <canvas id="planet" aria-hidden="true"></canvas>
+    <div id="labels" aria-label="化石发现地"></div>
+    <div id="loading" role="status">正在展开地球…</div>
+  </div>
+  <header id="brand">
+    <h1><img src="./favicon.svg" alt="">恐龙地球</h1>
+    <div id="collection" aria-live="polite"></div>
+  </header>
+  <nav id="families" aria-label="类群"></nav>
+  <div id="map-tools">
+    <div class="tool-row">
+      <button id="search-button" class="shell" aria-label="搜索恐龙或发现地"><i data-icon="search"></i><span>搜索恐龙或发现地</span><kbd>/</kbd></button>
+      <button class="circle" data-sound title="打开声音" aria-label="打开声音"><i data-icon="mute"></i></button>
+      <button class="circle" data-about aria-label="使用指南与资料说明" title="使用指南与资料说明"><i data-icon="help"></i></button>
+    </div>
+    <div class="mode shell" role="group" aria-label="模型显示方式">
+      <button data-mode="life" aria-pressed="true"><i data-icon="leaf"></i>复原</button>
+      <button data-mode="bone" aria-pressed="false"><i data-icon="bone"></i>化石</button>
+    </div>
+    <button id="ocean-toggle" class="shell" type="button" title="巡游为情景演示，关闭后只显示化石发现地" aria-label="海洋巡游" aria-pressed="true" hidden><i data-icon="swim"></i><span>海洋巡游</span></button>
+    <select id="ocean-kind" hidden aria-label="筛选海生动物"></select>
+  </div>
+  <aside id="zoom" aria-label="地球视角">
+    <button id="reset-world" class="circle" title="回到初始视角" aria-label="回到初始视角"><i data-icon="compass"></i></button>
+    <div class="shell">
+      <button id="zoom-in" aria-label="放大地球" title="放大"><i data-icon="plus"></i></button>
+      <button id="zoom-out" aria-label="缩小地球" title="缩小"><i data-icon="minus"></i></button>
+    </div>
+    <button id="list-button" class="circle" title="浏览图鉴" aria-label="浏览图鉴"><i data-icon="book"></i></button>
+  </aside>
+  <div id="map-hint"><i data-icon="move"></i><span>拖动旋转</span><i data-icon="scroll"></i><span>滚轮缩放</span></div>
+  <div id="map-tip" hidden></div>
+  <div id="no-match" hidden><strong>这个时段没有匹配的记录</strong><button class="dark" id="clear-filters">查看全部</button></div>
+  <div id="timeline" aria-label="时间条">
+    <button class="all-ages" id="all-ages" aria-pressed="true">全部年代</button>
+    <div id="age-track">
+      <div id="era-buttons"></div>
+      <div class="ruler" id="ruler">
+        <div class="strata"></div><div id="region"></div>
+        <div id="old-handle" tabindex="0" role="slider" aria-label="较早端" aria-valuemin="66" aria-valuemax="539"></div>
+        <div id="young-handle" tabindex="0" role="slider" aria-label="较晚端" aria-valuemin="66" aria-valuemax="539"></div>
+      </div>
+      <div class="ends"><span>5.39 亿年前</span><span>6600 万年前</span></div>
+      <output id="chosen-ages" hidden></output>
+    </div>
+  </div>
+  <button id="random" class="dark"><i data-icon="dice"></i><span>随机探索</span></button>
+</main>
+<a id="owner" href="https://byliyuan.com/" title="回到李元的个人主页" aria-label="回到李元的个人主页">
+  <img src="./assets/liyuan.webp" alt="李元" width="54" height="54">
+</a>
+<dialog id="library" aria-labelledby="library-title">
+ <div class="dialog-head"><h2 id="library-title">物种图鉴</h2><button class="circle close" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="query"><i data-icon="search"></i><input type="search" id="query" placeholder="输入中文名、拉丁学名或发现地" aria-label="搜索物种" autocomplete="off" spellcheck="false"></div>
+ <div id="list-meta"><span id="results-total" aria-live="polite"></span><button class="text-link" id="search-all" hidden>在全部物种中找</button></div>
+ <div id="results"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+ <div class="dialog-head"><h2 id="guide-title">怎样逛恐龙地球</h2><button class="circle close" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="guide-content"></div>
+</dialog>
+<section id="detail" aria-label="动物档案" tabindex="-1" hidden>
+ <div id="diorama">
+   <canvas id="specimen" tabindex="0" aria-label="立体模型，可旋转和缩放，右键、Shift 加拖动或双指平移"></canvas>
+   <div id="skeletal-map" aria-label="骨骼标注" hidden></div>
+   <div id="profile-preview" hidden><img alt=""><p></p></div>
+   <div id="compare" hidden></div>
+   <div id="model-nav">
+     <button id="back" class="shell"><i data-icon="left"></i>地球</button>
+     <div class="model-tools">
+       <div class="mode shell" role="group" aria-label="模型显示方式">
+         <button data-mode="life" aria-pressed="true"><i data-icon="leaf"></i>复原</button>
+         <button data-mode="bone" aria-pressed="false"><i data-icon="bone"></i>化石</button>
+       </div>
+       <button class="circle" data-sound title="打开声音" aria-label="打开声音"><i data-icon="mute"></i></button>
+     </div>
+   </div>
+   <div id="scene-tools">
+     <button class="circle" id="quick-compare" title="与人比身高" aria-label="与人比身高"><i data-icon="compare"></i></button>
+     <button class="circle" id="reset-model" aria-label="还原模型视角" title="还原模型视角"><i data-icon="rotate"></i></button>
+     <button class="circle" id="pause-model" aria-label="暂停动作" title="暂停动作"><i data-icon="pause"></i></button>
+     <button class="circle" id="full-model" aria-label="展开模型" title="展开模型"><i data-icon="expand"></i></button>
+   </div>
+   <div id="bone-tools" role="group" aria-label="化石观察" hidden>
+     <button id="mark-bones" class="shell" type="button" aria-pressed="true"><i data-icon="marker"></i>标注</button>
+     <button id="outline" title="在骨架上叠加可调节透明度的身体外形" aria-controls="xray-panel" class="shell" type="button" aria-pressed="false"><i data-icon="layers"></i>透视</button>
+     <label id="xray-panel" hidden><span>骨架</span><input type="range" aria-label="外形可见度" min="8" max="96" value="47" id="xray-strength"><span>外形</span></label>
+   </div>
+   <div id="scene-footer">
+     <div id="stage-label"></div>
+     <nav id="actions" class="shell" aria-label="动物动作"></nav>
+   </div>
+ </div>
+ <article id="profile">
+   <header class="profile-toolbar">
+     <div><button id="prev" class="plain" title="上一种" aria-label="上一种"><i data-icon="left"></i></button><span id="folio"></span><button id="next" class="plain" title="下一种" aria-label="下一种"><i data-icon="right"></i></button></div>
+     <div><button id="pin" class="plain" title="定位到地球" aria-label="定位到地球"><i data-icon="pin"></i></button><button id="share" class="plain" title="复制档案链接" aria-label="复制档案链接"><i data-icon="share"></i></button><button class="plain" id="close-detail" aria-label="关闭档案"><i data-icon="close"></i></button></div>
+   </header>
+   <div class="profile-scroll">
+     <div id="identity"></div>
+     <nav id="tabs" aria-label="档案内容"><button data-tab="story" aria-pressed="true">生活故事</button><button data-tab="visits" aria-pressed="false">实地打卡</button><button data-tab="evidence" aria-pressed="false">复原依据</button></nav>
+     <div id="story" class="tab-panel"></div>
+     <div id="visits" class="tab-panel" hidden></div>
+     <div id="evidence" class="tab-panel" hidden></div>
+   </div>
+ </article>
+</section>
+<div id="toast" role="status" hidden></div>
+<noscript>请在开启 JavaScript 的浏览器中访问恐龙地球。</noscript>
+</body>
+</html>
